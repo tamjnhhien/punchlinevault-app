@@ -1,0 +1,17 @@
+{
+  "name": "PunchlineVault",
+  "short_name": "Punchline",
+  "description": "Write, rehearse and rate your jokes.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1a1d27",
+  "theme_color": "#1a1d27",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [{ "name": "Vault", "url": "/vault" }, { "name": "Setlists", "url": "/setlists" }]
+}

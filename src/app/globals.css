@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  color-scheme: light;
+  --background: #ffffff;
+  --surface: #f5f6f9;
+  --raised: #ffffff;
+  --foreground: #1c2030;
+  --muted: #5d6478;
+  --border: #e3e6ed;
+  --control: #8a91a5;
+  --hover: #eceef4;
+  --primary: #1c2030;
+  --primary-foreground: #ffffff;
+  /* Amber is reserved for covered punchlines and laughs. */
+  --cover: #ffc233;
+  --cover-soft: #fff1cc;
+  --cover-ink: #1c2030;
+  --chart: #4a5fc9;
+  --ring: #4a5fc9;
+  --danger: #c22f3d;
+  --status-idea: #5d6478;
+  --status-testing: #a35a00;
+  --status-ready: #1b7f56;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #1a1d27;
+  --surface: #151822;
+  --raised: #252936;
+  --foreground: #eceef5;
+  --muted: #9da4b8;
+  --border: #303545;
+  --control: #6d758c;
+  --hover: #2a2f3e;
+  --primary: #eceef5;
+  --primary-foreground: #1a1d27;
+  --cover-soft: #453a1c;
+  --chart: #8b9cf5;
+  --ring: #8b9cf5;
+  --danger: #ff8088;
+  --status-idea: #9da4b8;
+  --status-testing: #f0a848;
+  --status-ready: #5fcf9c;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-control: var(--control);
+  --color-hover: var(--hover);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-cover: var(--cover);
+  --color-cover-soft: var(--cover-soft);
+  --color-cover-ink: var(--cover-ink);
+  --color-chart: var(--chart);
+  --color-ring: var(--ring);
+  --color-danger: var(--danger);
+  --color-status-idea: var(--status-idea);
+  --color-status-testing: var(--status-testing);
+  --color-status-ready: var(--status-ready);
+  --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-voice: "Bricolage Grotesque Variable", "Hanken Grotesk Variable", ui-sans-serif, sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-block: 5rem;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:not(:disabled),
+  [role="button"],
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* The covered line. One continuous bar runs across every wrapped line, so shrinking
+   it from the left uncovers the words in reading order. */
+@utility cover-line {
+  border-radius: 3px;
+  color: transparent;
+  background-image: linear-gradient(var(--cover), var(--cover));
+  background-repeat: no-repeat;
+  background-position: right center;
+  background-size: 100% 100%;
+  user-select: none;
+  &[data-revealed="true"] {
+    color: inherit;
+    background-size: 0% 100%;
+    user-select: text;
+    transition:
+      background-size 420ms cubic-bezier(0.3, 0, 0.2, 1),
+      color 120ms linear;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@utility animate-pop {
+  animation: pop-in 140ms ease-out;
+}
+@utility animate-fade {
+  animation: fade-in 140ms ease-out;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
