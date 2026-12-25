@@ -7,29 +7,13 @@ import { toast } from "sonner";
 import { StatusIcon } from "@/components/status";
 import { Button } from "@/components/ui/button";
 import { FORMAT_LABEL } from "@/lib/humor";
-import type { OnExisting } from "@/lib/import-plan";
+import { commitFile, exportLink, previewFile } from "@/lib/api";
+import type { ImportPreview, OnExisting } from "@/lib/import-plan";
 import { MAX_IMPORT_BYTES } from "@/lib/portability";
 import { cn, plural } from "@/lib/utils";
-import type { ImportPreview } from "@/server/import";
 
 type Kind = "json" | "csv";
 type Loaded = { name: string; kind: Kind; content: string; preview: ImportPreview };
-
-async function post<T>(body: object): Promise<T> {
-  let response: Response;
-  try {
-    response = await fetch("/api/import", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-  } catch {
-    throw new Error("No connection. Your vault is unchanged.");
-  }
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error ?? "The vault changed since the preview. Choose the file again.");
-  return data as T;
-}
 
 export function DataTransfer() {
   const router = useRouter();
@@ -52,7 +36,7 @@ export function DataTransfer() {
     setBusy("reading");
     try {
       const content = await file.text();
-      const preview = await post<ImportPreview>({ kind, content, mode: "preview" });
+      const preview = await previewFile(kind, content);
       setLoaded({ name: file.name, kind, content, preview });
     } catch (error) {
       setProblem((error as Error).message);
@@ -65,12 +49,7 @@ export function DataTransfer() {
     if (!loaded) return;
     setBusy("importing");
     try {
-      const { written } = await post<{ written: number }>({
-        kind: loaded.kind,
-        content: loaded.content,
-        mode: "commit",
-        onExisting,
-      });
+      const { written } = await commitFile(loaded.kind, loaded.content, onExisting);
       toast.success(`Imported ${plural(written, "record")}`);
       setLoaded(null);
       router.refresh();
@@ -85,12 +64,12 @@ export function DataTransfer() {
     <div className="space-y-6">
       <div className="flex flex-wrap gap-2">
         <Button asChild>
-          <a href="/api/export?format=json" download>
+          <a {...exportLink("json")}>
             <Download /> Export JSON
           </a>
         </Button>
         <Button asChild>
-          <a href="/api/export?format=csv" download>
+          <a {...exportLink("csv")}>
             <Download /> Export CSV
           </a>
         </Button>

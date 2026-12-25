@@ -9,6 +9,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { FieldError, Input, Label, Textarea } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import { FIELD_LABELS, itemName, type Format, type Style } from "@/lib/humor";
+import { itemPath } from "@/lib/paths";
 import { createItem } from "@/server/actions";
 import { useUI } from "@/stores/ui";
 
@@ -58,11 +59,11 @@ function QuickAddForm({ initialSetup, onDone }: { initialSetup: string; onDone: 
         return;
       }
       onDone();
-      if (openStudio) router.push(`/vault/${result.data.id}`);
+      if (openStudio) router.push(itemPath(result.data.id));
       else {
         toast.success("Added to the vault", {
           description: itemName(result.data, 60),
-          action: { label: "Open", onClick: () => router.push(`/vault/${result.data.id}`) },
+          action: { label: "Open", onClick: () => router.push(itemPath(result.data.id)) },
         });
       }
     });

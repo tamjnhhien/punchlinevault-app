@@ -3,6 +3,8 @@
 [![CI](https://github.com/tamjnhhien/punchlinevault-app/actions/workflows/ci.yml/badge.svg)](https://github.com/tamjnhhien/punchlinevault-app/actions/workflows/ci.yml)
 [![Deploy](https://github.com/tamjnhhien/punchlinevault-app/actions/workflows/deploy.yml/badge.svg)](https://github.com/tamjnhhien/punchlinevault-app/actions/workflows/deploy.yml)
 
+**[Try the demo](https://tamjnhhien.github.io/punchlinevault-app/)**. It runs entirely in your browser and saves nothing elsewhere.
+
 A place to write jokes, rehearse them, and put them in running order. Punchlines stay covered until you flip them, so you can test the timing as well as the words.
 
 Built with Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui-style Radix components, Prisma, and PostgreSQL 16.
@@ -73,6 +75,19 @@ The end-to-end tests need `DATABASE_URL` and the sample content (`npm run setup`
 
 - **CI** (`ci.yml`) runs on pushes and pull requests to `main`: `quality` (schema, types, lint, unit tests), `e2e` (Playwright on PostgreSQL 16) and `docker-smoke` (builds for amd64 and arm64, then starts the Compose stack).
 - **Deploy** (`deploy.yml`) runs after CI passes on `main`, on `v*` tags, or by hand. It publishes the image and, if configured, deploys to Vercel. Tags and manual runs do not wait for CI.
+
+### GitHub Pages demo
+
+`pages.yml` builds, tests and publishes a static version after CI passes on `main`. In the repository settings, **Pages > Source** must be **GitHub Actions**.
+
+GitHub Pages cannot run a server or a database, so the demo keeps everything in the browser's `localStorage`: nothing is shared between devices or people, and clearing site data erases it. Use Docker or Vercel for the full app.
+
+```bash
+npm run build:pages && node scripts/serve-pages.mjs   # http://localhost:3200/punchlinevault-app/
+npm run test:pages
+```
+
+Both versions share every component. The static build takes its routes from `*.demo.tsx` files and swaps `src/server/actions.ts` and `src/lib/api.ts` for the versions in `src/demo/`. A new server action therefore needs a counterpart there, which `npm run typecheck` enforces.
 
 ### Docker image
 
@@ -148,13 +163,14 @@ One-liner,Testing,"My plant died.","It left a note: ""water.""",7,"Dry, Dark","h
 ## Project structure
 
 ```
-.github/workflows/    CI and deploy
+.github/workflows/    CI, deploy and Pages
 examples/             Import files, valid and invalid
 prisma/               Schema, migrations, seed script
 scripts/              Production start and deploy checks
 src/
   app/                Routes, API handlers, loading and error states
   components/         Feature components; ui/ holds the primitives
+  demo/               Browser-storage version for GitHub Pages
   hooks/
   lib/                Domain logic, zod schemas, CSV/JSON code (no database access)
   server/             Prisma client, queries, server actions, import
@@ -162,7 +178,8 @@ src/
   proxy.ts            Optional password
 tests/
   unit/               Vitest and Testing Library
-  e2e/                Playwright
+  e2e/                Playwright, full app
+  pages/              Playwright, static demo
 Dockerfile, docker-entrypoint.sh, docker-compose.yml
 docker-compose.dev.yml  Database only, for development
 ```

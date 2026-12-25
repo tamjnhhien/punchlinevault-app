@@ -24,6 +24,7 @@ import {
   itemName,
   type HumorItemDTO,
 } from "@/lib/humor";
+import { itemPath } from "@/lib/paths";
 import { addToCollection, deleteItem } from "@/server/actions";
 import { useUI } from "@/stores/ui";
 
@@ -64,7 +65,7 @@ export function ItemRow({
     >
       <StatusMenu id={item.id} status={item.status} />
       <div className="min-w-0">
-        <Link href={`/vault/${item.id}`} className="group flex min-h-11 flex-col justify-center rounded-md py-2 md:min-h-0 md:py-1">
+        <Link href={itemPath(item.id)} className="group flex min-h-11 flex-col justify-center rounded-md py-2 md:min-h-0 md:py-1">
           {item.title ? (
             <span className="mb-0.5 block text-sm font-medium text-muted">{item.title}</span>
           ) : null}
@@ -113,7 +114,7 @@ export function ItemRow({
             <DropdownMenuItem onSelect={() => openQueue("Practice", [item])}>
               <Maximize2 /> Practice
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => router.push(`/vault/${item.id}`)}>
+            <DropdownMenuItem onSelect={() => router.push(itemPath(item.id))}>
               <Pencil /> Edit
             </DropdownMenuItem>
             <DropdownMenuSeparator />

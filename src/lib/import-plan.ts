@@ -1,5 +1,6 @@
 /** Decides what an import would do. Pure, so the dry run and the real run cannot disagree. */
-import type { ParsedImport } from "./portability";
+import { itemName, type Format, type Status } from "./humor";
+import type { ImportError, ParsedImport } from "./portability";
 import type { ImportCollection, ImportItem } from "./schemas";
 
 /** What to do with records that are already in the vault. */
@@ -69,4 +70,25 @@ export function planImport(parsed: ParsedImport, vault: VaultSnapshot): ImportPl
 export function tally(list: { existingId: string | null }[]) {
   const existing = list.filter((x) => x.existingId).length;
   return { created: list.length - existing, existing };
+}
+
+export type ImportPreview = {
+  errors: ImportError[];
+  items: { created: number; existing: number };
+  collections: { created: number; existing: number };
+  sample: { name: string; format: Format; status: Status; isNew: boolean }[];
+};
+
+export function toPreview({ errors, items, collections }: ImportPlan): ImportPreview {
+  return {
+    errors,
+    items: tally(items),
+    collections: tally(collections),
+    sample: items.slice(0, 8).map(({ data, existingId }) => ({
+      name: itemName(data),
+      format: data.format,
+      status: data.status,
+      isNew: !existingId,
+    })),
+  };
 }

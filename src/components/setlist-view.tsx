@@ -22,6 +22,7 @@ import {
   matchesFilters,
   type HumorItemDTO,
 } from "@/lib/humor";
+import { itemPath } from "@/lib/paths";
 import { plural } from "@/lib/utils";
 import {
   addToCollection,
@@ -120,7 +121,7 @@ export function SetlistView({
               <span className="text-sm text-muted tabular-nums" title="Starts at">
                 {clock(starts[i])}
               </span>
-              <Link href={`/vault/${item.id}`} className="block min-w-0 rounded-md py-2 hover:underline">
+              <Link href={itemPath(item.id)} className="block min-w-0 rounded-md py-2 hover:underline">
                 <span className="line-clamp-2 font-medium">{itemName(item, 140)}</span>
                 <span className="text-sm text-muted">
                   {FORMAT_LABEL[item.format]}, {formatDuration(itemDuration(item))}

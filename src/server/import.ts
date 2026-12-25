@@ -1,21 +1,8 @@
 import "server-only";
-import { itemName, type HumorItemDTO } from "@/lib/humor";
-import { planImport, tally, type OnExisting } from "@/lib/import-plan";
+import { planImport, toPreview, type ImportPreview, type OnExisting } from "@/lib/import-plan";
 import { parseCsv, parseJson, type ImportError } from "@/lib/portability";
 import type { ImportItem } from "@/lib/schemas";
 import { db } from "./db";
-
-export type ImportPreview = {
-  errors: ImportError[];
-  items: { created: number; existing: number };
-  collections: { created: number; existing: number };
-  sample: {
-    name: string;
-    format: HumorItemDTO["format"];
-    status: HumorItemDTO["status"];
-    isNew: boolean;
-  }[];
-};
 
 const BATCH = 500;
 
@@ -32,18 +19,7 @@ export async function previewImport(
   kind: "json" | "csv",
   content: string,
 ): Promise<ImportPreview> {
-  const { errors, items, collections } = await plan(kind, content);
-  return {
-    errors,
-    items: tally(items),
-    collections: tally(collections),
-    sample: items.slice(0, 8).map(({ data, existingId }) => ({
-      name: itemName(data),
-      format: data.format,
-      status: data.status,
-      isNew: !existingId,
-    })),
-  };
+  return toPreview(await plan(kind, content));
 }
 
 function itemRow({ id: _id, styles, tags, ...rest }: ImportItem) {

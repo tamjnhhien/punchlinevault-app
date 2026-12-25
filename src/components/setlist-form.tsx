@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { FieldError, Input, Label, Textarea } from "@/components/ui/input";
+import { setlistPath } from "@/lib/paths";
 import { createCollection, updateCollection } from "@/server/actions";
 
 export function NewSetlistButton({ primary }: { primary?: boolean }) {
@@ -21,7 +22,7 @@ export function NewSetlistButton({ primary }: { primary?: boolean }) {
       <SetlistDialog
         open={open}
         onOpenChange={setOpen}
-        onCreated={(id) => router.push(`/setlists/${id}`)}
+        onCreated={(id) => router.push(setlistPath(id))}
       />
     </>
   );

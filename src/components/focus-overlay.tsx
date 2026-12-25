@@ -18,6 +18,8 @@ import {
   itemDuration,
   type HumorItemDTO,
 } from "@/lib/humor";
+import { drawRandom } from "@/lib/api";
+import { itemPath } from "@/lib/paths";
 import { plural } from "@/lib/utils";
 import { hasFilters, useUI } from "@/stores/ui";
 
@@ -62,14 +64,8 @@ function ShuffleDraw() {
     request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
-    const params = new URLSearchParams({ query: filters.query, seen: seen.current.join(",") });
-    if (filters.status) params.set("status", filters.status);
-    if (filters.format) params.set("format", filters.format);
-    if (filters.style) params.set("style", filters.style);
     try {
-      const response = await fetch(`/api/shuffle?${params}`, { signal: controller.signal });
-      if (!response.ok) throw new Error(String(response.status));
-      const data = (await response.json()) as { item: HumorItemDTO | null; poolSize: number };
+      const data = await drawRandom(filters, seen.current, controller.signal);
       if (data.item) seen.current = [...seen.current, data.item.id].slice(-50);
       setItem(data.item);
       setPool(data.poolSize);
@@ -302,7 +298,7 @@ function FocusCard({
                 <span>{formatDuration(itemDuration(item))}</span>
                 {item.author ? <span>{item.author}</span> : null}
                 <Link
-                  href={`/vault/${item.id}`}
+                  href={itemPath(item.id)}
                   onClick={close}
                   className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-foreground md:min-h-0"
                 >

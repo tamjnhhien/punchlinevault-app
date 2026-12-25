@@ -33,6 +33,8 @@ import {
   searchText,
   type HumorItemDTO,
 } from "@/lib/humor";
+import { fetchItems } from "@/lib/api";
+import { itemPath } from "@/lib/paths";
 import { useUI } from "@/stores/ui";
 
 const MAX_RESULTS = 12;
@@ -47,9 +49,8 @@ export function CommandPalette() {
   useEffect(() => {
     if (!open) return;
     const controller = new AbortController();
-    fetch("/api/items", { signal: controller.signal })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((data: HumorItemDTO[]) => {
+    fetchItems(controller.signal)
+      .then((data) => {
         setItems(data);
         setFailed(false);
       })
@@ -157,7 +158,7 @@ function Palette({ items, failed }: { items: HumorItemDTO[] | null; failed: bool
         {results.length ? (
           <Group heading="Vault">
             {results.map(({ item }) => (
-              <Item key={item.id} value={item.id} onSelect={go(`/vault/${item.id}`)}>
+              <Item key={item.id} value={item.id} onSelect={go(itemPath(item.id))}>
                 <StatusIcon status={item.status} />
                 <span className="min-w-0 flex-1 truncate">{itemName(item, 120)}</span>
                 <span className="hidden shrink-0 text-muted sm:inline">

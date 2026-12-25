@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
+    "build:pages": "prisma generate && BUILD_TARGET=pages next build",
     "start": "node scripts/start.mjs",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
@@ -16,6 +17,7 @@
     "setup": "prisma generate && prisma migrate deploy && tsx prisma/seed.ts",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
+    "test:pages": "playwright test -c playwright.pages.config.ts",
     "test:all": "npm run typecheck && npm run lint && npm run test:unit && npm run build && npm run test:e2e",
     "vercel-build": "tsx scripts/check-deploy-env.ts && prisma generate && prisma migrate deploy && tsx prisma/seed.ts --first-run-only && next build"
   },
