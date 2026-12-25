@@ -1,3 +1,4 @@
+import type { ActivityType } from "@/generated/prisma/enums";
 import type { Format, Status, Style } from "./humor";
 
 type SeedItem = {
@@ -325,6 +326,49 @@ export const SEED_ITEMS: SeedItem[] = [
     styles: ["Satire", "Tech", "Dark"],
     tags: ["special", "music"],
   },
+  {
+    key: "ca-phe",
+    format: "ONE_LINER",
+    status: "STAGE_READY",
+    setup: "Bác sĩ bảo tôi phải bỏ cà phê vì mất ngủ.",
+    punchline: "Tôi bỏ thật. Bỏ thêm đường, bỏ thêm đá.",
+    author: HOUSE,
+    laughScore: 8,
+    laughs: 24,
+    styles: ["Pun", "Dry"],
+    tags: ["tiếng Việt", "food", "clean"],
+  },
+  {
+    key: "ke-xe",
+    format: "STANDUP_BIT",
+    status: "TESTING",
+    title: "Kẹt xe Sài Gòn",
+    setup:
+      "Sáng nào tôi cũng kẹt xe một tiếng.\nTôi quen luôn anh chạy xe bên cạnh.\nBiết tên con ảnh, biết ảnh nợ ngân hàng bao nhiêu.",
+    punchline:
+      "Bữa đó đường thông, tôi chạy một mạch tới công ty.\nTự nhiên thấy nhớ ảnh.",
+    callbacks: "Cuối tuần tôi ra ngã tư đứng, coi ảnh có tới không.",
+    author: HOUSE,
+    laughScore: 9,
+    laughs: 33,
+    styles: ["Observational"],
+    tags: ["tiếng Việt", "city", "clean"],
+    notes: "Nghỉ một nhịp trước câu “Tự nhiên thấy nhớ ảnh”.",
+  },
+  {
+    key: "hop-gap",
+    format: "SATIRE_SKETCH",
+    status: "IDEA",
+    title: "Thông báo họp gấp",
+    setup:
+      "Kính gửi anh chị em,\nĐể tiết kiệm thời gian cho mọi người, công ty sẽ cắt giảm các cuộc họp không cần thiết.",
+    punchline: "Mời anh chị em họp lúc 14:00 để thống nhất cuộc họp nào là không cần thiết.",
+    author: HOUSE,
+    laughScore: 7,
+    laughs: 13,
+    styles: ["Satire", "Dry"],
+    tags: ["tiếng Việt", "office", "clean"],
+  },
 ];
 
 export const SEED_COLLECTIONS: {
@@ -353,4 +397,43 @@ export const SEED_COLLECTIONS: {
     description: "Hours worth studying twice.",
     items: ["kid-gorgeous", "baby-cobra", "nanette", "inside"],
   },
+];
+
+type SeedActivity = {
+  type: ActivityType;
+  /** Key of the item or setlist it happened to. */
+  on: string;
+  detail?: string;
+  count?: number;
+  hoursAgo: number;
+};
+
+export const SEED_ACTIVITY: SeedActivity[] = [
+  { type: "LAUGHED", on: "password", count: 3, hoursAgo: 0.5 },
+  { type: "STATUS_CHANGED", on: "ca-phe", detail: "Stage-ready", hoursAgo: 1 },
+  { type: "ITEM_UPDATED", on: "self-checkout", hoursAgo: 2 },
+  { type: "LAUGHED", on: "ke-xe", count: 5, hoursAgo: 3 },
+  { type: "COLLECTION_UPDATED", on: "open-mic", hoursAgo: 4 },
+  { type: "ITEM_CREATED", on: "hop-gap", hoursAgo: 5 },
+  { type: "LAUGHED", on: "deploy-friday", count: 2, hoursAgo: 7 },
+  { type: "STATUS_CHANGED", on: "standup-meeting", detail: "Testing", hoursAgo: 9 },
+  { type: "ITEM_CREATED", on: "ke-xe", hoursAgo: 12 },
+  { type: "LAUGHED", on: "earnest", hoursAgo: 14 },
+  { type: "ITEM_UPDATED", on: "meditation", hoursAgo: 18 },
+  { type: "ITEM_CREATED", on: "ca-phe", hoursAgo: 22 },
+  { type: "COLLECTION_CREATED", on: "specials", hoursAgo: 26 },
+  { type: "STATUS_CHANGED", on: "gym-january", detail: "Archived", hoursAgo: 30 },
+  { type: "LAUGHED", on: "fridge", count: 4, hoursAgo: 33 },
+  { type: "ITEM_CREATED", on: "inside", hoursAgo: 38 },
+  { type: "ITEM_CREATED", on: "nanette", hoursAgo: 40 },
+  { type: "COLLECTION_CREATED", on: "icebreakers", hoursAgo: 45 },
+  { type: "STATUS_CHANGED", on: "password", detail: "Stage-ready", hoursAgo: 50 },
+  { type: "ITEM_UPDATED", on: "wellness-memo", hoursAgo: 55 },
+  { type: "LAUGHED", on: "calendar", count: 2, hoursAgo: 60 },
+  { type: "COLLECTION_CREATED", on: "open-mic", hoursAgo: 70 },
+  { type: "STATUS_CHANGED", on: "self-checkout", detail: "Stage-ready", hoursAgo: 76 },
+  { type: "ITEM_CREATED", on: "group-chat", hoursAgo: 82 },
+  { type: "ITEM_CREATED", on: "self-checkout", hoursAgo: 90 },
+  { type: "ITEM_CREATED", on: "password", hoursAgo: 96 },
+  { type: "ITEM_CREATED", on: "fridge", hoursAgo: 100 },
 ];

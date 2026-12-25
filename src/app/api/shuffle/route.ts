@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { matchesFilters } from "@/lib/humor";
+import { drawItem } from "@/lib/insights";
 import { filtersSchema } from "@/lib/schemas";
 import { getItems } from "@/server/queries";
 
@@ -17,15 +17,7 @@ export async function GET(request: NextRequest) {
   }
   const seen = (params.get("seen") ?? "").split(",").filter(Boolean);
   try {
-    const pool = (await getItems()).filter((i) => matchesFilters(i, filters.data));
-    const unseen = pool.filter((i) => !seen.includes(i.id));
-    // Everything has been shown: start over, but never repeat the last one back to back.
-    const again = pool.length > 1 ? pool.filter((i) => i.id !== seen.at(-1)) : pool;
-    const from = unseen.length ? unseen : again;
-    return Response.json({
-      item: from[Math.floor(Math.random() * from.length)] ?? null,
-      poolSize: pool.length,
-    });
+    return Response.json(drawItem(await getItems(), filters.data, seen));
   } catch (error) {
     console.error(error);
     return Response.json({ error: "Could not read the vault." }, { status: 503 });

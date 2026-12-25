@@ -1,0 +1,9 @@
+id,format,status,setup,punchline,author,laughScore,styles
+bad-valid,ONE_LINER,IDEA,This row is fine on its own.,It is still not imported because the others are broken.,PunchlineVault,5,Dry
+bad-setup,ONE_LINER,IDEA,,A punchline without a setup,PunchlineVault,5,Dry
+bad-format,,IDEA,A row without a format,Nobody knows what this is,PunchlineVault,5,Dry
+bad-low,ONE_LINER,IDEA,Score below the range,Minus five,PunchlineVault,-5,Dry
+bad-high,ONE_LINER,IDEA,Score above the range,Ninety-nine,PunchlineVault,99,Dry
+bad-formula-1,ONE_LINER,IDEA,=CMD|' /C calc'!A0,A formula in the setup,PunchlineVault,5,Dry
+bad-formula-2,ONE_LINER,IDEA,A formula in the punchline,"+SUM(1,2)",PunchlineVault,5,Dry
+bad-formula-3,ONE_LINER,IDEA,A formula in the author,Click me,"@HYPERLINK(""https://example.com"",""Prize"")",5,Dry

@@ -21,6 +21,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Browsers fetch the manifest and icons without credentials.
-  matcher: ["/((?!_next/static|manifest\\.json|icons/).*)"],
+  // Browsers fetch the manifest and icons without credentials, and so do health checks.
+  matcher: ["/((?!_next/static|manifest\\.json|icons/|api/health$).*)"],
 };

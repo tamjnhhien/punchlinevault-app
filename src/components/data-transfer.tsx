@@ -7,9 +7,10 @@ import { toast } from "sonner";
 import { StatusIcon } from "@/components/status";
 import { Button } from "@/components/ui/button";
 import { FORMAT_LABEL } from "@/lib/humor";
+import type { OnExisting } from "@/lib/import-plan";
 import { MAX_IMPORT_BYTES } from "@/lib/portability";
 import { cn, plural } from "@/lib/utils";
-import type { ImportPreview, OnExisting } from "@/server/import";
+import type { ImportPreview } from "@/server/import";
 
 type Kind = "json" | "csv";
 type Loaded = { name: string; kind: Kind; content: string; preview: ImportPreview };

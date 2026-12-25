@@ -52,3 +52,9 @@ next-env.d.ts
 .idea/
 .vscode/
 *.log
+
+# tests and bundles
+/playwright-report/
+/test-results/
+/blob-report/
+/dist/

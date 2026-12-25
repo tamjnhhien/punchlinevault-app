@@ -1,15 +1,24 @@
 import type { PrismaClient } from "@/generated/prisma/client";
-import { SEED_COLLECTIONS, SEED_ITEMS } from "@/lib/seed-data";
+import { itemName } from "@/lib/humor";
+import { SEED_ACTIVITY, SEED_COLLECTIONS, SEED_ITEMS } from "@/lib/seed-data";
 
 const HOUR = 3_600_000;
 
-/** Adds the sample content. Does nothing if any item already exists. */
-export async function seedIfEmpty(db: PrismaClient): Promise<number> {
-  if (await db.humorItem.count()) return 0;
+/**
+ * Adds whatever sample content is missing and returns how many items were added.
+ * Every row has a fixed id, so running it again neither duplicates rows nor overwrites edits.
+ */
+export async function seedSamples(db: PrismaClient): Promise<number> {
   const now = Date.now();
+  const skipDuplicates = true;
+  const names = new Map<string, string>([
+    ...SEED_ITEMS.map((i) => [i.key, itemName({ title: i.title ?? "", setup: i.setup })] as const),
+    ...SEED_COLLECTIONS.map((c) => [c.key, c.name] as const),
+  ]);
 
-  await db.$transaction([
+  const [items] = await db.$transaction([
     db.humorItem.createMany({
+      skipDuplicates,
       data: SEED_ITEMS.map(({ key, styles, tags, ...item }, i) => ({
         ...item,
         id: `seed-${key}`,
@@ -18,11 +27,8 @@ export async function seedIfEmpty(db: PrismaClient): Promise<number> {
         createdAt: new Date(now - (i + 1) * 5 * HOUR),
       })),
     }),
-    // Sample setlists may survive if someone deleted every item but kept the lists.
-    db.collection.deleteMany({
-      where: { id: { in: SEED_COLLECTIONS.map((c) => `seed-${c.key}`) } },
-    }),
     db.collection.createMany({
+      skipDuplicates,
       data: SEED_COLLECTIONS.map(({ key, name, description, targetSec }, i) => ({
         id: `seed-${key}`,
         name,
@@ -32,6 +38,7 @@ export async function seedIfEmpty(db: PrismaClient): Promise<number> {
       })),
     }),
     db.collectionItem.createMany({
+      skipDuplicates,
       data: SEED_COLLECTIONS.flatMap((c) =>
         c.items.map((item, position) => ({
           collectionId: `seed-${c.key}`,
@@ -40,13 +47,18 @@ export async function seedIfEmpty(db: PrismaClient): Promise<number> {
         })),
       ),
     }),
-    db.activityLog.create({
-      data: {
-        type: "IMPORTED",
-        subject: "Sample content",
-        detail: `${SEED_ITEMS.length} items, ${SEED_COLLECTIONS.length} setlists`,
-      },
+    db.activityLog.createMany({
+      skipDuplicates,
+      data: SEED_ACTIVITY.map(({ on, type, detail, count, hoursAgo }, i) => ({
+        id: `seed-activity-${i + 1}`,
+        type,
+        detail,
+        count,
+        subject: names.get(on)!,
+        [type.startsWith("COLLECTION") ? "collectionId" : "itemId"]: `seed-${on}`,
+        createdAt: new Date(now - hoursAgo * HOUR),
+      })),
     }),
   ]);
-  return SEED_ITEMS.length;
+  return items.count;
 }

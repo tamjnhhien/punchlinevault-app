@@ -1,15 +1,15 @@
 import "dotenv/config";
 import { db } from "../src/server/db";
-import { seedIfEmpty } from "../src/server/seed";
+import { seedSamples } from "../src/server/seed";
 
 async function main() {
-  // Deploys pass this flag so that a vault someone emptied on purpose stays empty.
+  // Boots and deploys pass this flag, so samples you deleted do not come back on restart.
   if (process.argv.includes("--first-run-only") && (await db.activityLog.count())) {
     console.log("Vault already in use, sample content skipped.");
     return;
   }
-  const added = await seedIfEmpty(db);
-  console.log(added ? `Added ${added} sample items.` : "Vault is not empty, nothing added.");
+  const added = await seedSamples(db);
+  console.log(added ? `Added ${added} sample items.` : "Sample content is already there.");
 }
 
 main()

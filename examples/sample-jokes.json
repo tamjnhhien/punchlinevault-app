@@ -1,0 +1,72 @@
+{
+  "app": "PunchlineVault",
+  "version": 1,
+  "items": [
+    {
+      "id": "example-elevator",
+      "format": "ONE_LINER",
+      "status": "TESTING",
+      "setup": "The lift at work has a sign: “In case of fire, use stairs.”",
+      "punchline": "I’d have used water.",
+      "author": "PunchlineVault",
+      "laughScore": 7,
+      "styles": ["Dry", "Pun"],
+      "tags": ["office", "clean"]
+    },
+    {
+      "id": "example-plant",
+      "format": "STANDUP_BIT",
+      "status": "IDEA",
+      "title": "Low-maintenance plant",
+      "setup": "I asked for a plant that needs no attention.\nThe florist gave me a cactus.\nShe said, “You cannot kill it.”",
+      "punchline": "It took me nine days.\nI sent her a photo. She asked me not to come back.",
+      "callbacks": "I now have a plastic one.\nIt’s not doing great.",
+      "author": "PunchlineVault",
+      "laughScore": 8,
+      "styles": ["Observational"],
+      "tags": ["home", "clean"]
+    },
+    {
+      "id": "example-wifi",
+      "format": "ONE_LINER",
+      "status": "STAGE_READY",
+      "setup": "Hàng xóm đổi mật khẩu wifi mà không báo tôi một tiếng.",
+      "punchline": "Sống với nhau ba năm, giờ thành người dưng.",
+      "author": "PunchlineVault",
+      "laughScore": 9,
+      "styles": ["Tech", "Observational"],
+      "tags": ["tiếng Việt", "clean"]
+    },
+    {
+      "id": "example-terms",
+      "format": "SATIRE_SKETCH",
+      "status": "TESTING",
+      "title": "Updated terms of service",
+      "setup": "We value your privacy. That is why we have updated our terms.",
+      "punchline": "We now know exactly how much it is worth.",
+      "author": "PunchlineVault",
+      "laughScore": 8,
+      "styles": ["Satire", "Tech"],
+      "tags": ["office"]
+    },
+    {
+      "id": "example-dog-call",
+      "format": "MEME_CAPTION",
+      "status": "IDEA",
+      "setup": "A golden retriever in a tie, staring into a webcam.",
+      "punchline": "Sorry, I was on mute. Who’s a good boy?",
+      "author": "PunchlineVault",
+      "styles": ["Tech"],
+      "tags": ["animals", "clean"]
+    }
+  ],
+  "collections": [
+    {
+      "id": "example-set",
+      "name": "Imported example set",
+      "description": "Comes with examples/sample-jokes.json.",
+      "targetSec": 60,
+      "itemIds": ["example-plant", "example-elevator", "example-wifi"]
+    }
+  ]
+}

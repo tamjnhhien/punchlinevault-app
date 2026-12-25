@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NO_FILTERS, estimateDuration, formatDuration, matchesFilters, type HumorItemDTO } from "@/lib/humor";
-import { SEED_COLLECTIONS, SEED_ITEMS } from "@/lib/seed-data";
+import { SEED_ACTIVITY, SEED_COLLECTIONS, SEED_ITEMS } from "@/lib/seed-data";
 import { itemInputSchema } from "@/lib/schemas";
 
 const item = {
@@ -39,12 +39,21 @@ describe("durations", () => {
 });
 
 describe("sample content", () => {
+  it("is varied enough for a demo", () => {
+    expect(SEED_ITEMS.length).toBeGreaterThanOrEqual(20);
+    expect(SEED_COLLECTIONS.length).toBeGreaterThanOrEqual(3);
+    expect(SEED_ACTIVITY.length).toBeGreaterThanOrEqual(25);
+    expect(new Set(SEED_ITEMS.map((i) => i.format)).size).toBe(5);
+    expect(SEED_ITEMS.some((i) => i.setup.includes("\n") && i.punchline.includes("\n"))).toBe(true);
+  });
   it("is valid and its setlists point at real items", () => {
     for (const { key, laughs: _laughs, ...seed } of SEED_ITEMS) {
       expect(itemInputSchema.safeParse(seed).success, key).toBe(true);
     }
     const keys = new Set(SEED_ITEMS.map((i) => i.key));
     expect(keys.size).toBe(SEED_ITEMS.length);
+    const known = new Set([...keys, ...SEED_COLLECTIONS.map((c) => c.key)]);
+    for (const a of SEED_ACTIVITY) expect(known.has(a.on), a.on).toBe(true);
     for (const c of SEED_COLLECTIONS) for (const i of c.items) expect(keys.has(i), i).toBe(true);
   });
 });

@@ -1,8 +1,11 @@
 # PunchlineVault
 
+[![CI](https://github.com/tamjnhhien/punchlinevault-app/actions/workflows/ci.yml/badge.svg)](https://github.com/tamjnhhien/punchlinevault-app/actions/workflows/ci.yml)
+[![Deploy](https://github.com/tamjnhhien/punchlinevault-app/actions/workflows/deploy.yml/badge.svg)](https://github.com/tamjnhhien/punchlinevault-app/actions/workflows/deploy.yml)
+
 A place to write jokes, rehearse them, and put them in running order. Punchlines stay covered until you flip them, so you can test the timing as well as the words.
 
-Built with Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui-style Radix components, Prisma, and PostgreSQL or SQLite.
+Built with Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui-style Radix components, Prisma, and PostgreSQL 16.
 
 ## Features
 
@@ -16,37 +19,96 @@ Built with Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui-style Radix
 - **Import and export.** JSON and CSV, with a preview before anything is written.
 - **Light, dark and system themes**, a phone layout with bottom navigation, and an installable web app manifest.
 
-## Run it locally
+## Run it with Docker
 
-Needs Node.js 20.19 or newer. No Docker, no database server.
+The only requirement is Docker. It works on Linux, macOS (Intel and Apple Silicon) and Windows with WSL2.
 
 ```bash
 git clone https://github.com/tamjnhhien/punchlinevault-app.git
 cd punchlinevault-app
-npm install
-npm run setup   # creates prisma/dev.db (SQLite) and adds sample content
-npm run dev     # http://localhost:3000
+docker compose up --build   # http://localhost:3000
 ```
 
-### Use PostgreSQL instead
+This starts PostgreSQL 16, applies the migrations, adds sample content on the first run, and starts the app. Data lives in the `db-data` volume: `docker compose down` keeps it, and `docker compose down -v` deletes it.
 
-The database is chosen by `DATABASE_URL`. Nothing in the code changes.
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `WEB_PORT` | `3000` | Port on your machine |
+| `VAULT_PASSWORD` | none | Asks for a password before showing anything |
+| `SEED_ON_BOOT` | `true` | Adds the sample content to a brand-new database |
+| `POSTGRES_PASSWORD` | `punchline` | Set before the first start. Letters and digits only |
+
+## Develop
+
+Needs Node.js 20.19 or newer, and Docker for the database.
 
 ```bash
-cp .env.example .env   # set DATABASE_URL to a postgresql:// URL
-npm run setup          # regenerates the client, migrates, seeds
-npm run dev
+cp .env.example .env
+npm install
+npm run db:up    # PostgreSQL 16 on localhost:5455
+npm run setup    # migrations and sample content
+npm run dev      # http://localhost:3000
 ```
 
-To go back to SQLite, remove `DATABASE_URL` (or set it to `file:./prisma/dev.db`) and run `npm run setup` again. The Prisma client is generated for one database at a time, so always run `setup` after switching.
+Any other PostgreSQL works too: put its URL in `.env` and skip `db:up`.
 
-## Deploy to Vercel
+`npm run db:seed` can be run again at any time. It adds missing samples, and never duplicates or overwrites anything.
 
-1. Import the repository at [vercel.com/new](https://vercel.com/new). The settings are detected automatically.
-2. Under **Storage**, connect a Postgres database such as Neon. This sets `DATABASE_URL`.
+## Tests
+
+```bash
+npm run test:unit                 # Vitest: schemas, CSV/JSON, import plan, statistics, components
+npx playwright install chromium   # once
+npm run build && npm run test:e2e # Playwright: desktop and a 390x844 phone
+npm run test:all                  # typecheck, lint, unit, build, end-to-end
+```
+
+The end-to-end tests need `DATABASE_URL` and the sample content (`npm run setup`). They run against the production build and delete only what they created, but a separate database is still the safer choice.
+
+`examples/` holds files for trying the import by hand, which the tests use as well: `sample-jokes.json`, `sample-jokes.csv` and the deliberately broken `invalid-jokes.csv`.
+
+## Deploy
+
+### CI and CD
+
+- **CI** (`ci.yml`) runs on pushes and pull requests to `main`: `quality` (schema, types, lint, unit tests), `e2e` (Playwright on PostgreSQL 16) and `docker-smoke` (builds for amd64 and arm64, then starts the Compose stack).
+- **Deploy** (`deploy.yml`) runs after CI passes on `main`, on `v*` tags, or by hand. It publishes the image and, if configured, deploys to Vercel. Tags and manual runs do not wait for CI.
+
+### Docker image
+
+```bash
+docker run -p 3000:3000 \
+  -e DATABASE_URL="postgresql://user:password@host:5432/database" \
+  -e VAULT_PASSWORD="choose-a-long-password" \
+  ghcr.io/tamjnhhien/punchlinevault-app:latest
+```
+
+The container waits for the database, applies migrations, and then starts. `GET /api/health` returns 200 when the database answers and 503 when it does not. Add `SEED_ON_BOOT=true` for sample content. GitHub creates new packages as private: to allow anonymous pulls, open the package's settings and change its visibility.
+
+### Vercel
+
+1. Import the repository at [vercel.com/new](https://vercel.com/new).
+2. Under **Storage**, connect a Postgres database such as Neon. This sets the database URLs.
 3. Add `VAULT_PASSWORD` under **Settings > Environment Variables**, then deploy again.
 
-The build runs `vercel-build`: it applies migrations, adds the sample content to a brand-new database, and builds the app. The first build fails with a clear message if there is no `DATABASE_URL` yet.
+Vercel then deploys every push to `main` by itself. To deploy from GitHub Actions instead, so that only commits that passed CI go live, turn off automatic deployments in Vercel's Git settings and add these to the GitHub environment `production` (**Settings > Environments**):
+
+| Secret | Where to find it |
+| --- | --- |
+| `VERCEL_TOKEN` | Vercel account settings, **Tokens** |
+| `VERCEL_ORG_ID` | `orgId` in `.vercel/project.json` after running `npx vercel link` |
+| `VERCEL_PROJECT_ID` | `projectId` in the same file |
+
+If any of them is missing, the Vercel job skips its steps and stays green.
+
+### Pooled and direct database URLs
+
+| Variable | Used for | Connection |
+| --- | --- | --- |
+| `DATABASE_URL` | The running app | Pooled, on serverless hosts |
+| `DIRECT_URL` or `DATABASE_URL_UNPOOLED` | Migrations | Direct, not through a pooler |
+
+Neon on Vercel sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED` for you. With Supabase, use the transaction pooler for `DATABASE_URL` and the direct or session connection for `DIRECT_URL`. If the database has no pooler, `DATABASE_URL` alone is enough.
 
 > **PunchlineVault has no user accounts.** Without `VAULT_PASSWORD`, anyone who knows the URL can read, edit and delete everything. With it, the browser asks for the password; any user name works.
 
@@ -86,39 +148,26 @@ One-liner,Testing,"My plant died.","It left a note: ""water.""",7,"Dry, Dark","h
 ## Project structure
 
 ```
-prisma/
-  schema.prisma       Canonical schema (PostgreSQL)
-  migrations/         PostgreSQL migrations
-  sqlite/             Generated SQLite schema and its migrations
-  seed.ts
+.github/workflows/    CI and deploy
+examples/             Import files, valid and invalid
+prisma/               Schema, migrations, seed script
+scripts/              Production start and deploy checks
 src/
   app/                Routes, API handlers, loading and error states
   components/         Feature components; ui/ holds the primitives
-  lib/                Domain vocabulary, zod schemas, CSV/JSON code (no database access)
+  hooks/
+  lib/                Domain logic, zod schemas, CSV/JSON code (no database access)
   server/             Prisma client, queries, server actions, import
   stores/             Zustand store for UI state
   proxy.ts            Optional password
 tests/
+  unit/               Vitest and Testing Library
+  e2e/                Playwright
+Dockerfile, docker-entrypoint.sh, docker-compose.yml
+docker-compose.dev.yml  Database only, for development
 ```
 
-### Changing the schema
-
-```bash
-# 1. Edit prisma/schema.prisma, then derive the SQLite one
-npm run db:schema:sync
-# 2. Create a migration for each database
-DATABASE_URL="file:./prisma/dev.db" npx prisma migrate dev --name my_change
-DATABASE_URL="postgresql://..." npx prisma migrate dev --name my_change
-```
-
-## Checks
-
-```bash
-npm run typecheck
-npm run lint
-npm test
-npm run build
-```
+To change the schema, edit `prisma/schema.prisma` and run `npx prisma migrate dev --name my_change`.
 
 ## Good to know
 

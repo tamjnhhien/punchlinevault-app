@@ -1,0 +1,8 @@
+id,format,status,title,setup,punchline,callbacks,author,laughScore,styles,tags
+example-csv-comma,One-liner,Stage-ready,,"My diet has three stages: denial, bargaining, and cake.","I skip the first two, to save time.",,PunchlineVault,7,"Dry, Observational","food, clean"
+example-csv-quote,Stand-up bit,Testing,The review,"I left a one-star review that just said ""fine"".","The owner replied, ""Thank you.
+We have never been called that before.""","He framed it.
+I got a discount.",PunchlineVault,8,Observational,"food, clean"
+example-csv-viet,One-liner,Testing,,"Mẹ hỏi: ""Bao giờ con lấy vợ?""","Tôi nói: ""Con đang chờ giảm giá.""
+Mẹ nói: ""Con cũng đang giảm giá đó, có ai mua đâu.""",,PunchlineVault,9,"Dry, Dark","tiếng Việt, family"
+example-csv-emoji,Meme caption,Idea,,A cat pushing a glass off the table 🐈,"Testing in production 🧪",,PunchlineVault,,Tech,"developers, animals"

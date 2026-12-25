@@ -1,14 +1,7 @@
 import "server-only";
 import type { HumorItem } from "@/generated/prisma/client";
-import {
-  FORMATS,
-  STATUSES,
-  STYLES,
-  itemName,
-  splitList,
-  type HumorItemDTO,
-  type Style,
-} from "@/lib/humor";
+import { STYLES, splitList, type HumorItemDTO, type Style } from "@/lib/humor";
+import { summarize } from "@/lib/insights";
 import type { VaultExport } from "@/lib/portability";
 import { db } from "./db";
 
@@ -79,32 +72,9 @@ export async function getInsights() {
     db.collection.count(),
     db.activityLog.findMany({ orderBy: { createdAt: "desc" }, take: 8 }),
   ]);
-  const scored = items.filter((i) => i.laughScore !== null);
   return {
-    total: items.length,
+    ...summarize(items),
     collectionCount,
-    laughs: items.reduce((sum, i) => sum + i.laughs, 0),
-    averageScore: scored.length
-      ? scored.reduce((sum, i) => sum + (i.laughScore ?? 0), 0) / scored.length
-      : null,
-    scoredCount: scored.length,
-    byStatus: STATUSES.map((key) => ({
-      key,
-      count: items.filter((i) => i.status === key).length,
-    })),
-    byFormat: FORMATS.map((key) => ({
-      key,
-      count: items.filter((i) => i.format === key).length,
-    })),
-    byStyle: STYLES.map((key) => ({
-      key,
-      count: items.filter((i) => i.styles.includes(key)).length,
-    })),
-    top: items
-      .filter((i) => i.laughs > 0)
-      .sort((a, b) => b.laughs - a.laughs)
-      .slice(0, 5)
-      .map((i) => ({ id: i.id, name: itemName(i), format: i.format, laughs: i.laughs })),
     activity: activity.map((a) => ({ ...a, createdAt: a.createdAt.toISOString() })),
   };
 }

@@ -12,7 +12,7 @@ import {
 } from "@/lib/schemas";
 import { db } from "./db";
 import { toDTO } from "./queries";
-import { seedIfEmpty } from "./seed";
+import { seedSamples } from "./seed";
 
 export type ActionResult<T> =
   | { ok: true; data: T }
@@ -228,5 +228,5 @@ export async function reorderCollection(
 }
 
 export async function loadSampleContent(): Promise<ActionResult<number>> {
-  return run(() => seedIfEmpty(db));
+  return run(() => seedSamples(db));
 }

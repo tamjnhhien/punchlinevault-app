@@ -1,28 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { HumorItemDTO } from "@/lib/humor";
 import { parseCsv, parseJson, toCsv, toJson, type VaultExport } from "@/lib/portability";
-
-const item = (over: Partial<HumorItemDTO>): HumorItemDTO => ({
-  id: "a",
-  format: "STANDUP_BIT",
-  status: "TESTING",
-  title: "",
-  setup: "Setup",
-  punchline: "",
-  callbacks: "",
-  author: "",
-  source: "",
-  year: null,
-  laughScore: null,
-  laughs: 0,
-  durationSec: null,
-  styles: [],
-  tags: [],
-  notes: "",
-  createdAt: "2026-01-02T03:04:05.000Z",
-  updatedAt: "2026-01-02T03:04:05.000Z",
-  ...over,
-});
+import { makeItem as item } from "./factory";
 
 const vault: VaultExport = {
   items: [
@@ -67,8 +45,9 @@ describe("round trips", () => {
     expect(parsed.collections).toEqual(vault.collections);
   });
 
-  it("disarms spreadsheet formulas", () => {
-    expect(toCsv(vault)).toContain("'=SUM(A1:A9)");
+  it.each(["=1+1", "+1", "-1", "@SUM(1)", "\tx", "\rx"])("disarms %j in CSV", (setup) => {
+    const csv = toCsv({ items: [item({ setup })], collections: [] });
+    expect(csv).toMatch(new RegExp(`,"?'${setup[0] === "+" ? "\\+" : setup[0]}`));
   });
 });
 

@@ -1,14 +1,14 @@
-import { PrismaLibSql } from "@prisma/adapter-libsql";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
-import { databaseUrl, isPostgresUrl } from "@/lib/database-url";
 
 function createClient() {
-  const url = databaseUrl();
-  const adapter = isPostgresUrl(url)
-    ? new PrismaPg({ connectionString: url })
-    : new PrismaLibSql({ url });
-  return new PrismaClient({ adapter });
+  return new PrismaClient({
+    adapter: new PrismaPg({
+      connectionString: process.env.DATABASE_URL,
+      // Fail fast enough for the health check and error pages to report an outage.
+      connectionTimeoutMillis: 5000,
+    }),
+  });
 }
 
 // Survive hot reloads in development without opening a new connection each time.

@@ -13,7 +13,10 @@ const SEQUENCE_MS = 1200;
 function isTyping(target: EventTarget | null) {
   return (
     target instanceof HTMLElement &&
-    (target.isContentEditable || Boolean(target.closest("input, textarea, select")))
+    (target.isContentEditable ||
+      Boolean(
+        target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])'),
+      ))
   );
 }
 

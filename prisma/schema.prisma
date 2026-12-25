@@ -1,5 +1,4 @@
-// Canonical schema (PostgreSQL, used for deploys).
-// prisma/sqlite/schema.prisma is generated from this file: run `npm run db:schema:sync` after editing.
+// PostgreSQL schema.
 
 generator client {
   provider = "prisma-client"
@@ -55,7 +54,7 @@ model HumorItem {
   laughs      Int      @default(0)
   /// Overrides the estimated stage time.
   durationSec Int?
-  /// Comma-separated values. SQLite has no scalar lists.
+  /// Comma-separated values.
   styles      String   @default("")
   tags        String   @default("")
   notes       String   @default("")
